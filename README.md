@@ -1,78 +1,131 @@
 # PennyWise – Personal Expense Tracker
 
-PennyWise is a personal expense tracking web application built using Flask and SQLite. It helps users manage their income, expenses, budgets, and savings goals through a simple interface.
+**PennyWise** is a web-based personal expense tracking application developed to help users organize and manage their finances. It provides a simple interface for recording income and expenses, managing budgets, and tracking savings goals.
 
 ## Features
 
-- User registration and login
-- Personal dashboard
-- Income and expense tracking
-- Transaction management
-- Custom expense categories
-- Budget management
-- Savings goals
-- Multiple user support
+- **User Authentication:** User registration, login and logout.
+- **Dashboard:** An overview of financial activities.
+- **Transaction Management:** Add, view, edit and delete income and expense transactions.
+- **Category Management:** Organize transactions using expense and income categories.
+- **Budget Management:** Set and monitor monthly budgets.
+- **Savings Goals:** Create and track savings goals.
+- **Multiple User Accounts:** Individual user accounts for managing personal financial records.
+
+## Screenshots
+
+Screenshots of the PennyWise application will be included here.
 
 ## Technologies Used
 
-- Python
-- Flask
-- SQLite
-- HTML
-- CSS
-- JavaScript
-- Jinja2
+| Technology | Purpose |
+|---|---|
+| Python | Backend programming |
+| Flask | Web application framework |
+| SQLite | Database management |
+| HTML | Web page structure |
+| CSS | Styling and layout |
+| JavaScript | Frontend interactivity |
+| Jinja2 | HTML templating |
+
+## Project Structure
+
+```text
+PersonalExpenseTracker/
+│
+├── app.py
+├── database.py
+├── schema.sql
+├── init_db.py
+├── requirements.txt
+├── .env
+│
+├── routes/
+│   ├── auth.py
+│   ├── dashboard.py
+│   ├── transactions.py
+│   └── planning.py
+│
+├── static/
+│   └── css/
+│       └── style.css
+│
+└── templates/
+    ├── base.html
+    ├── index.html
+    ├── login.html
+    ├── register.html
+    ├── dashboard.html
+    ├── transactions.html
+    ├── categories.html
+    ├── budgets.html
+    └── goals.html
+```
 
 ## Installation and Setup
 
-1. Clone the repository:
+Follow these steps to run PennyWise locally.
 
-   ```bash
-   git clone YOUR-REPOSITORY-URL
-   ```
+### 1. Clone the repository
 
-2. Navigate to the project folder:
+```bash
+git clone https://github.com/nadafathima634-ux/PennyWise.git
+```
 
-   ```bash
-   cd PennyWise
-   ```
+### 2. Navigate to the project directory
 
-3. Create a virtual environment:
+```bash
+cd PennyWise
+```
 
-   ```bash
-   python -m venv .venv
-   ```
+### 3. Create a virtual environment
 
-4. Activate it on Windows:
+```bash
+python -m venv .venv
+```
 
-   ```powershell
-   .venv\Scripts\Activate.ps1
-   ```
+### 4. Activate the virtual environment
 
-5. Install the required dependencies:
+For Windows PowerShell:
 
-   ```bash
-   pip install -r requirements.txt
-   ```
+```powershell
+.venv\Scripts\Activate.ps1
+```
 
-6. Configure your environment variables in a `.env` file.
+### 5. Install the required packages
 
-7. Initialize the database:
+```bash
+pip install -r requirements.txt
+```
 
-   ```bash
-   python init_db.py
-   ```
+### 6. Configure environment variables
 
-8. Run the application:
+Create a `.env` file in the project root directory and add your own secret key:
 
-   ```bash
-   python app.py
-   ```
+```env
+SECRET_KEY=your-secret-key
+```
+
+Do not share or upload your actual `.env` file.
+
+### 7. Initialize the database
+
+```bash
+python init_db.py
+```
+
+### 8. Run the application
+
+```bash
+python app.py
+```
+
+Open the local address displayed in your terminal in your web browser.
 
 ## Project Status
 
-Developed as an academic project and continuing to evolve.
+Developed as an academic project. The application is intended to run locally and may be extended with additional features in the future.
 
 ## Author
 
-Developed by Nada.
+**Nada Fathima**
