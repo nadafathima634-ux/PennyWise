@@ -1,0 +1,771 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | PennyWise{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-page">
+
+    <!-- HEADER -->
+
+    <section class="dash-header">
+        <div>
+            <p class="dash-eyebrow">YOUR FINANCIAL SPACE</p>
+            <h1>Your Dashboard</h1>
+            <p class="dash-subtitle">
+                A little clarity goes a long way.
+            </p>
+        </div>
+
+        <form method="GET" action="{{ url_for('dashboard.dashboard') }}"
+              class="dash-filter">
+
+            <select name="month">
+                {% for m in range(1, 13) %}
+                    <option value="{{ m }}"
+                        {% if selected_month == m %}selected{% endif %}>
+                        {{ ["", "January", "February", "March", "April",
+                        "May", "June", "July", "August", "September",
+                        "October", "November", "December"][m] }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <input type="number" name="year"
+                   value="{{ selected_year }}"
+                   min="2000" max="2100">
+
+            <button type="submit">Apply</button>
+        </form>
+    </section>
+
+
+    <!-- FINANCIAL SUMMARY -->
+
+    <section class="dash-summary">
+
+        <div class="dash-stat">
+            <p>Total Income</p>
+            <h2>₹{{ "%.2f"|format(total_income) }}</h2>
+            <span>Income recorded this month</span>
+        </div>
+
+        <div class="dash-stat">
+            <p>Total Expenses</p>
+            <h2>₹{{ "%.2f"|format(total_expenses) }}</h2>
+            <span>Expenses recorded this month</span>
+        </div>
+
+        <div class="dash-stat dash-stat-highlight">
+            <p>Net Balance</p>
+            <h2>₹{{ "%.2f"|format(net_balance) }}</h2>
+            <span>Income minus expenses</span>
+        </div>
+
+    </section>
+
+
+    <!-- MONTHLY OVERVIEW -->
+
+    <section class="dash-section">
+
+        <div class="dash-section-heading">
+            <div>
+                <p class="dash-eyebrow">YOUR MONEY</p>
+                <h2>{{ selected_month_name }} Overview</h2>
+            </div>
+        </div>
+
+        <div class="dash-overview">
+
+            <div class="overview-item">
+                <span>Money received</span>
+                <strong class="income-text">
+                    + ₹{{ "%.2f"|format(total_income) }}
+                </strong>
+            </div>
+
+            <div class="overview-item">
+                <span>Money spent</span>
+                <strong class="expense-text">
+                    - ₹{{ "%.2f"|format(total_expenses) }}
+                </strong>
+            </div>
+
+            <div class="overview-item">
+                <span>Net for this month</span>
+                <strong>
+                    ₹{{ "%.2f"|format(net_balance) }}
+                </strong>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- CATEGORY ANALYTICS -->
+
+    <section class="dash-section">
+
+        <div class="dash-section-heading">
+            <div>
+                <p class="dash-eyebrow">UNDERSTAND YOUR HABITS</p>
+                <h2>Spending Breakdown</h2>
+            </div>
+        </div>
+
+        <div class="dash-analytics-grid">
+
+            <!-- EXPENSES -->
+
+            <div class="dash-panel">
+
+                <h3>Where your money goes</h3>
+
+                {% if expense_categories %}
+
+                    <div style="display: flex;
+                                flex-wrap: wrap;
+                                align-items: center;
+                                justify-content: center;
+                                gap: 28px;
+                                margin-top: 20px;">
+
+                        <div style="width: 280px;
+                                    height: 280px;
+                                    max-width: 100%;
+                                    position: relative;">
+
+                            <canvas
+                                id="expenseDoughnutChart"
+                                data-labels="{{ expense_categories|map(attribute='name')|list|tojson|forceescape }}"
+                                data-values="{{ expense_categories|map(attribute='total')|list|tojson|forceescape }}">
+                            </canvas>
+
+                        </div>
+
+                        <div id="expenseChartLegend"
+                             style="flex: 1; min-width: 200px;">
+                        </div>
+
+                    </div>
+
+                {% else %}
+
+                    <p class="dash-empty">
+                        No expenses recorded for this month.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- INCOME -->
+
+            <div class="dash-panel">
+
+                <h3>Where your money comes from</h3>
+
+                {% if income_categories %}
+
+                    {% for item in income_categories %}
+
+                    <div class="chart-item">
+
+                        <div class="chart-label">
+                            <span>{{ item.name }}</span>
+                            <strong>
+                                ₹{{ "%.2f"|format(item.total) }}
+                            </strong>
+                        </div>
+
+                        <div class="chart-track">
+                            <div class="chart-fill income-fill"
+                                 style="--progress: {{ item.percentage }}%;">
+                            </div>
+                        </div>
+
+                        <small>
+                            {{ "%.1f"|format(item.percentage) }}%
+                        </small>
+
+                    </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <p class="dash-empty">
+                        No income recorded for this month.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- BUDGET PROGRESS -->
+
+    <section class="dash-section">
+
+        <div class="dash-section-heading">
+            <div>
+                <p class="dash-eyebrow">SPEND WITH INTENTION</p>
+                <h2>Budget Progress</h2>
+            </div>
+
+            <a href="{{ url_for('planning.budgets') }}"
+               class="dash-view-link">
+                Manage budgets →
+            </a>
+        </div>
+
+        <div class="dash-panel">
+
+            {% if budgets %}
+
+                {% for budget in budgets %}
+
+                <div class="dash-progress-item">
+
+                    <div class="dash-progress-heading">
+                        <strong>{{ budget.category_name }}</strong>
+
+                        <span>
+                            ₹{{ "%.2f"|format(budget.spent) }}
+                            / ₹{{ "%.2f"|format(budget.limit_amount) }}
+                        </span>
+                    </div>
+
+                    <div class="chart-track">
+                        <div class="chart-fill budget-fill"
+                             style="--progress: {{ [budget.percentage, 100]|min }}%;">
+                        </div>
+                    </div>
+
+                    <div class="dash-progress-footer">
+
+                        <small>
+                            {{ "%.1f"|format(budget.percentage) }}% used
+                        </small>
+
+                        <small>
+                            {% if budget.remaining >= 0 %}
+                                ₹{{ "%.2f"|format(budget.remaining) }} remaining
+                            {% else %}
+                                ₹{{ "%.2f"|format(budget.remaining|abs) }} over budget
+                            {% endif %}
+                        </small>
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p class="dash-empty">
+                    No budgets created for this month yet.
+                </p>
+
+                <a href="{{ url_for('planning.budgets') }}"
+                   class="dash-action-link">
+                    Create your first budget
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+
+    <!-- SAVINGS GOALS -->
+
+    <section class="dash-section">
+
+        <div class="dash-section-heading">
+            <div>
+                <p class="dash-eyebrow">THINK A LITTLE BIGGER</p>
+                <h2>Your Savings Goals</h2>
+            </div>
+
+            <a href="{{ url_for('planning.goals') }}"
+               class="dash-view-link">
+                Manage goals →
+            </a>
+        </div>
+
+        <div class="dash-goals-grid">
+
+            {% if goals %}
+
+                {% for goal in goals %}
+
+                <div class="dash-goal-card">
+
+                    <h3>{{ goal.goal_name }}</h3>
+
+                    <div class="dash-goal-amount">
+                        <strong>
+                            ₹{{ "%.2f"|format(goal.saved_amount) }}
+                        </strong>
+
+                        <span>
+                            of ₹{{ "%.2f"|format(goal.target_amount) }}
+                        </span>
+                    </div>
+
+                    <div class="chart-track">
+                        <div class="chart-fill goal-fill"
+                             style="--progress: {{ [goal.percentage, 100]|min }}%;">
+                        </div>
+                    </div>
+
+                    <div class="dash-progress-footer">
+
+                        <small>
+                            {{ "%.1f"|format(goal.percentage) }}% completed
+                        </small>
+
+                        {% if goal.remaining == 0 %}
+                            <small>Goal reached!</small>
+                        {% else %}
+                            <small>
+                                ₹{{ "%.2f"|format(goal.remaining) }} to go
+                            </small>
+                        {% endif %}
+
+                    </div>
+
+                    {% if goal.target_date %}
+                        <p class="dash-goal-date">
+                            Target: {{ goal.target_date }}
+                        </p>
+                    {% endif %}
+
+                </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="dash-panel">
+                    <p class="dash-empty">
+                        You haven't created a savings goal yet.
+                    </p>
+
+                    <a href="{{ url_for('planning.goals') }}"
+                       class="dash-action-link">
+                        Create a savings goal
+                    </a>
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+
+    <!-- RECENT TRANSACTIONS -->
+
+    <section class="dash-section">
+
+        <div class="dash-section-heading">
+            <div>
+                <p class="dash-eyebrow">YOUR LATEST ACTIVITY</p>
+                <h2>Recent Transactions</h2>
+            </div>
+
+            <a href="{{ url_for('transactions.transactions') }}"
+               class="dash-view-link">
+                View all →
+            </a>
+        </div>
+
+        <div class="dash-panel">
+
+            {% if recent_transactions %}
+
+                <div class="dash-transaction-list">
+
+                    {% for transaction in recent_transactions %}
+
+                    <div class="dash-transaction">
+
+                        <div class="transaction-info">
+
+                            <div class="transaction-icon
+                                {% if transaction.transaction_type == 'income' %}
+                                    transaction-income
+                                {% else %}
+                                    transaction-expense
+                                {% endif %}">
+
+                                {% if transaction.transaction_type == 'income' %}
+                                    +
+                                {% else %}
+                                    −
+                                {% endif %}
+
+                            </div>
+
+                            <div>
+                                <strong>
+                                    {{ transaction.category_name }}
+                                </strong>
+
+                                <small>
+                                    {{ transaction.note or "No description" }}
+                                </small>
+
+                                <small>
+                                    {{ transaction.txn_date }}
+                                </small>
+                            </div>
+
+                        </div>
+
+                        <strong class="
+                            {% if transaction.transaction_type == 'income' %}
+                                income-text
+                            {% else %}
+                                expense-text
+                            {% endif %}">
+
+                            {% if transaction.transaction_type == 'income' %}
+                                +
+                            {% else %}
+                                -
+                            {% endif %}
+
+                            ₹{{ "%.2f"|format(transaction.amount) }}
+
+                        </strong>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <p class="dash-empty">
+                    Your transactions will appear here.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<!-- EXPENSE DOUGHNUT CHART -->
+
+{% if expense_categories %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+(function () {
+
+    const expenseCanvas = document.getElementById("expenseDoughnutChart");
+
+    if (!expenseCanvas || typeof Chart === "undefined") {
+        return;
+    }
+
+    const categoryNames = JSON.parse(expenseCanvas.dataset.labels);
+    const categoryAmounts = JSON.parse(expenseCanvas.dataset.values);
+
+    const expenseCategories = categoryNames.map(function (name, index) {
+        return {
+            name: name,
+            total: Number(categoryAmounts[index])
+        };
+    });
+
+    const visibleCategories = expenseCategories.filter(function (item) {
+        return Number.isFinite(item.total) && item.total > 0;
+    });
+
+    const labels = visibleCategories.map(function (item) {
+        return item.name;
+    });
+
+    const values = visibleCategories.map(function (item) {
+        return item.total;
+    });
+
+
+    /* CATEGORY COLOURS */
+
+    const categoryColors = {
+
+        "food": "#FF7043",
+        "groceries": "#FFA726",
+        "shopping": "#EC407A",
+        "transport": "#42A5F5",
+        "bills": "#FBC02D",
+        "utilities & bills": "#FBC02D",
+        "education": "#7E57C2",
+        "healthcare": "#26A69A",
+        "personal care": "#F06292",
+        "entertainment": "#AB47BC",
+        "subscriptions": "#D81B60",
+        "travel": "#00ACC1",
+        "rent": "#8D6E63",
+        "investments": "#43A047",
+        "other expense": "#78909C",
+        "other expenses": "#78909C"
+
+    };
+
+
+    /* FALLBACK COLOURS FOR CUSTOM CATEGORIES */
+
+    const fallbackColors = [
+        "#FF5252",
+        "#448AFF",
+        "#FFAB00",
+        "#00BFA5",
+        "#AA00FF",
+        "#FF6D00",
+        "#64DD17",
+        "#F50057",
+        "#00B8D4",
+        "#651FFF",
+        "#C51162",
+        "#0091EA"
+    ];
+
+
+    /* MATCH COLOURS TO CATEGORIES */
+
+    const colors = labels.map(function (name, index) {
+
+        const normalizedName = name.trim().toLowerCase();
+
+        return categoryColors[normalizedName] ||
+            fallbackColors[index % fallbackColors.length];
+
+    });
+
+
+    const totalExpenses = values.reduce(function (sum, value) {
+        return sum + value;
+    }, 0);
+
+
+    /* FORMAT CURRENCY */
+
+    function formatRupees(amount) {
+
+        return "₹" + amount.toLocaleString("en-IN", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+
+    }
+
+
+    /* CATEGORY LEGEND */
+
+    const legend = document.getElementById("expenseChartLegend");
+
+    if (legend && totalExpenses > 0) {
+
+        legend.innerHTML = visibleCategories.map(function (item, index) {
+
+            const percentage = (values[index] / totalExpenses) * 100;
+
+            const safeName = document.createElement("span");
+            safeName.textContent = item.name;
+
+            return `
+                <div style="
+                    display: flex;
+                    align-items: center;
+                    gap: 9px;
+                    margin-bottom: 13px;
+                    font-size: 14px;
+                ">
+
+                    <span style="
+                        width: 13px;
+                        height: 13px;
+                        border-radius: 4px;
+                        background: ${colors[index]};
+                        flex-shrink: 0;
+                    "></span>
+
+                    <span style="flex: 1; min-width: 0;">
+                        ${safeName.innerHTML}
+                    </span>
+
+                    <strong style="white-space: nowrap;">
+                        ${formatRupees(values[index])}
+                    </strong>
+
+                    <span style="
+                        min-width: 48px;
+                        text-align: right;
+                        color: #747274;
+                    ">
+                        ${percentage.toFixed(1)}%
+                    </span>
+
+                </div>
+            `;
+
+        }).join("");
+
+    }
+
+
+    /* TOTAL DISPLAYED IN THE MIDDLE */
+
+    const centerTotalPlugin = {
+
+        id: "centerTotal",
+
+        afterDraw: function (chart) {
+
+            const ctx = chart.ctx;
+            const chartArea = chart.chartArea;
+
+            if (!chartArea) {
+                return;
+            }
+
+            const centerX = (chartArea.left + chartArea.right) / 2;
+            const centerY = (chartArea.top + chartArea.bottom) / 2;
+
+            ctx.save();
+
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+
+            ctx.font = "bold 18px Arial";
+            ctx.fillStyle = "#4E5166";
+
+            ctx.fillText(
+                formatRupees(totalExpenses),
+                centerX,
+                centerY - 9
+            );
+
+            ctx.font = "12px Arial";
+            ctx.fillStyle = "#747274";
+
+            ctx.fillText(
+                "Total Expenses",
+                centerX,
+                centerY + 15
+            );
+
+            ctx.restore();
+
+        }
+
+    };
+
+
+    /* DRAW DOUGHNUT CHART */
+
+    if (totalExpenses > 0) {
+
+        new Chart(expenseCanvas, {
+
+            type: "doughnut",
+
+            data: {
+
+                labels: labels,
+
+                datasets: [{
+
+                    data: values,
+
+                    backgroundColor: colors,
+
+                    borderColor: "#FFFFFF",
+
+                    borderWidth: 3,
+
+                    hoverOffset: 10
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                cutout: "68%",
+
+                plugins: {
+
+                    legend: {
+                        display: false
+                    },
+
+                    tooltip: {
+
+                        callbacks: {
+
+                            label: function (context) {
+
+                                const percentage =
+                                    (context.raw / totalExpenses) * 100;
+
+                                return " " +
+                                    formatRupees(context.raw) +
+                                    " (" +
+                                    percentage.toFixed(1) +
+                                    "%)";
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            },
+
+            plugins: [centerTotalPlugin]
+
+        });
+
+    } else if (legend) {
+
+        legend.textContent = "No expense data available yet.";
+
+    }
+
+})();
+
+</script>
+
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,81 @@
+
+{% extends "base.html" %}
+
+{% block title %}Transaction Details | PennyWise{% endblock %}
+
+{% block content %}
+
+<section class="page-container">
+
+    <div class="page-heading">
+        <div class="eyebrow">TRANSACTION DETAILS</div>
+        <h1>Transaction information</h1>
+        <p>Review the details of your financial activity.</p>
+    </div>
+
+    <div class="dashboard-panel detail-card">
+
+        <div class="detail-amount
+            {% if record.category_type == 'income' %}
+                amount-income
+            {% else %}
+                amount-expense
+            {% endif %}">
+
+            {% if record.category_type == 'income' %}+{% else %}-{% endif %}
+            ₹{{ "{:,.2f}".format(record.amount) }}
+
+        </div>
+
+        <p class="detail-type">{{ record.category_type|title }}</p>
+
+        <div class="detail-list">
+
+            <div>
+                <span>Date</span>
+                <strong>{{ record.display_date }}</strong>
+            </div>
+
+            <div>
+                <span>Category</span>
+                <strong>{{ record.category_name }}</strong>
+            </div>
+
+            <div>
+                <span>Account</span>
+                <strong>{{ record.account_name }}</strong>
+            </div>
+
+            <div>
+                <span>Payment method</span>
+                <strong>{{ record.payment_method }}</strong>
+            </div>
+
+            <div class="detail-note">
+                <span>Description / Note</span>
+                <p>{{ record.note or 'No description provided.' }}</p>
+            </div>
+
+        </div>
+
+        <div class="detail-actions">
+
+            <a class="primary-btn"
+               href="{{ url_for(
+                   'transactions.edit_transaction',
+                   txn_id=record.txn_id
+               ) }}">
+                Edit transaction
+            </a>
+
+            <a href="{{ url_for('transactions.transactions') }}">
+                Back to transactions
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

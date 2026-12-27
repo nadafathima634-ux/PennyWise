@@ -1,0 +1,285 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Budgets | PennyWise{% endblock %}
+
+{% block content %}
+
+<div class="pw-planning-page">
+
+    <header class="pw-page-heading">
+        <div>
+            <span class="pw-eyebrow">YOUR FINANCES</span>
+            <h1>My Budgets</h1>
+            <p>Keep track of your monthly spending and stay in control.</p>
+        </div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+
+    <!-- Budget summary -->
+
+    <section class="pw-summary-grid">
+
+        <div class="pw-summary-card">
+            <span class="pw-card-label">Total budget</span>
+            <h2>₹{{ "%.2f"|format(total_limit) }}</h2>
+            <span class="pw-card-note">Your planned spending limit</span>
+        </div>
+
+        <div class="pw-summary-card">
+            <span class="pw-card-label">Total spent</span>
+            <h2>₹{{ "%.2f"|format(total_spent) }}</h2>
+            <span class="pw-card-note">Your spending so far</span>
+        </div>
+
+        <div class="pw-summary-card pw-summary-highlight">
+            <span class="pw-card-label">Remaining</span>
+            <h2>₹{{ "%.2f"|format(total_limit - total_spent) }}</h2>
+            <span class="pw-card-note">Available within your budget</span>
+        </div>
+
+    </section>
+
+
+    <!-- Create or update budget -->
+
+    <section class="pw-panel pw-create-panel">
+
+        <div class="pw-section-heading">
+            <div>
+                <span class="pw-eyebrow">PLAN AHEAD</span>
+                <h2>{{ "Update Budget" if edit_budget else "Create a Budget" }}</h2>
+                <p>Set a spending limit for one of your expense categories.</p>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('planning.budgets') }}" class="pw-form">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            
+
+            {% if edit_budget %}
+                <input type="hidden" name="budget_id" value="{{ edit_budget['budget_id'] }}">
+            {% endif %}
+
+            <div class="pw-form-grid">
+
+                <div class="pw-form-group">
+                    <label for="budget-category">Expense category</label>
+                    <select id="budget-category" name="category_id" required>
+                        <option value="">Choose a category</option>
+
+                        {% for category in categories %}
+                            <option value="{{ category['category_id'] }}"
+                                {% if edit_budget and edit_budget['category_id'] == category['category_id'] %}selected{% endif %}>
+                                {{ category['name'] }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div class="pw-form-group">
+                    <label for="budget-amount">Budget amount (₹)</label>
+                    <input
+                        id="budget-amount"
+                        type="number"
+                        name="limit_amount"
+                        min="0.01"
+                        step="0.01"
+                        value="{{ edit_budget['limit_amount'] if edit_budget else '' }}"
+                        placeholder="Enter amount"
+                        required>
+                </div>
+
+                <div class="pw-form-group">
+                    <label for="budget-month">Month</label>
+                    <select id="budget-month" name="month" required>
+
+                        {% for m in range(1, 13) %}
+                            <option value="{{ m }}"
+                                {% if edit_budget and edit_budget['month'] == m %}
+                                    selected
+                                {% elif not edit_budget and selected_month == m %}
+                                    selected
+                                {% endif %}>
+                                {{ ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][m] }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div class="pw-form-group">
+                    <label for="budget-year">Year</label>
+                    <input
+                        id="budget-year"
+                        type="number"
+                        name="year"
+                        min="2000"
+                        max="2100"
+                        value="{{ edit_budget['year'] if edit_budget else selected_year }}"
+                        required>
+                </div>
+
+            </div>
+
+            <div class="pw-form-actions">
+
+                <button type="submit" class="pw-primary-button">
+                    {{ "Save Changes" if edit_budget else "Create Budget" }}
+                </button>
+
+                {% if edit_budget %}
+                    <a class="pw-cancel-link" href="{{ url_for('planning.budgets') }}">
+                        Cancel
+                    </a>
+                {% endif %}
+
+            </div>
+
+        </form>
+
+    </section>
+
+
+    <!-- Budget overview -->
+
+    <section class="pw-panel">
+
+        <div class="pw-overview-heading">
+            <div>
+                <span class="pw-eyebrow">SPENDING PLAN</span>
+                <h2>Budget Overview</h2>
+                <p>See how your spending compares with your limits.</p>
+            </div>
+
+            <form method="GET" class="pw-filter-form">
+
+                <select name="month" aria-label="Filter by month">
+                    {% for m in range(1, 13) %}
+                        <option value="{{ m }}" {% if selected_month == m %}selected{% endif %}>
+                            {{ ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][m] }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <input
+                    type="number"
+                    name="year"
+                    value="{{ selected_year }}"
+                    min="2000"
+                    max="2100"
+                    aria-label="Filter by year">
+
+                <button type="submit" class="pw-secondary-button">Apply</button>
+
+            </form>
+        </div>
+
+
+        {% if budgets %}
+
+            <div class="pw-budget-grid">
+
+                {% for budget in budgets %}
+
+                    <article class="pw-budget-card">
+
+                        <div class="pw-budget-card-top">
+
+                            <div>
+                                <h3>{{ budget.category_name }}</h3>
+                                <p class="pw-budget-limit">
+                                    Budget limit: ₹{{ "%.2f"|format(budget.limit_amount) }}
+                                </p>
+                            </div>
+
+                            <span class="pw-status status-{{ budget.status }}">
+                                {% if budget.status == "over" %}
+                                    Over budget
+                                {% elif budget.status == "warning" %}
+                                    Almost reached
+                                {% else %}
+                                    On track
+                                {% endif %}
+                            </span>
+
+                        </div>
+
+                        <div class="pw-budget-numbers">
+
+                            <div>
+                                <span>Spent</span>
+                                <strong>₹{{ "%.2f"|format(budget.spent) }}</strong>
+                            </div>
+
+                            <div>
+                                <span>Used</span>
+                                <strong>{{ "%.1f"|format(budget.percentage) }}%</strong>
+                            </div>
+
+                        </div>
+
+                        <progress
+                            class="pw-progress status-{{ budget.status }}"
+                            value="{{ [budget.percentage, 100]|min }}"
+                            max="100"
+                            aria-label="{{ budget.category_name }} budget usage">
+                        </progress>
+
+                        <p class="pw-remaining">
+                            {% if budget.remaining >= 0 %}
+                                ₹{{ "%.2f"|format(budget.remaining) }} remaining
+                            {% else %}
+                                ₹{{ "%.2f"|format(budget.remaining|abs) }} over budget
+                            {% endif %}
+                        </p>
+
+                        <div class="pw-item-actions">
+
+                            <a class="pw-edit-button"
+                               href="{{ url_for('planning.budgets', edit=budget.budget_id, month=selected_month, year=selected_year) }}">
+                                Edit
+                            </a>
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('planning.delete_budget', budget_id=budget.budget_id) }}"
+                                onsubmit="return confirm('Delete this budget?');">
+
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                                <button type="submit" class="pw-delete-button">
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="pw-empty-state">
+                <h3>No budgets yet</h3>
+                <p>No budgets found for this month. Create your first budget above.</p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}

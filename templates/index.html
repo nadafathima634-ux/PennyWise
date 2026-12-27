@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}PennyWise | Your Money Journal{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+
+    <div class="hero-content">
+
+        <div class="eyebrow">YOUR MONEY JOURNAL</div>
+
+        <h1>Make room for the life you want.</h1>
+
+        <p>
+            Take control of your money, understand your spending
+            and make meaningful progress towards your goals.
+        </p>
+
+        <a href="{{ url_for('auth.register') }}" class="primary-btn">
+            Start your journey
+        </a>
+
+        <a href="{{ url_for('auth.login') }}" class="secondary-btn">
+            Login
+        </a>
+
+    </div>
+
+    <div class="hero-art">
+        A little more clarity.<br>
+        A little less money stress.
+    </div>
+
+</section>
+{% endblock %}

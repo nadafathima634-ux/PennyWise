@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Transaction | PennyWise{% endblock %}
+
+{% block content %}
+
+<section class="auth-wrapper">
+
+    <div class="auth-card edit-card">
+
+        <h1>Edit transaction</h1>
+        <p>Update your transaction details.</p>
+
+        {% if message %}
+            <p class="error-message">{{ message }}</p>
+        {% endif %}
+
+        <form method="POST">
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label for="transactionType">Transaction type</label>
+            <select name="type" id="transactionType" required>
+                <option value="expense"
+                    {% if transaction.category_type == 'expense' %}selected{% endif %}>
+                    Expense
+                </option>
+
+                <option value="income"
+                    {% if transaction.category_type == 'income' %}selected{% endif %}>
+                    Income
+                </option>
+            </select>
+
+            <label for="categorySelect">Category</label>
+            <select name="category_id" id="categorySelect" required>
+                {% for category in categories %}
+                    <option
+                        value="{{ category.category_id }}"
+                        data-type="{{ category.type }}"
+                        {% if category.category_id == transaction.category_id %}selected{% endif %}>
+                        {{ category.name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label for="accountSelect">Account</label>
+            <select name="account_id" id="accountSelect" required>
+                {% for account in accounts %}
+                    <option
+                        value="{{ account.account_id }}"
+                        {% if account.account_id == transaction.account_id %}selected{% endif %}>
+                        {{ account.name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label for="paymentMethodSelect">Payment method</label>
+            <select
+                name="payment_method"
+                id="paymentMethodSelect"
+                data-current-method="{{ transaction.payment_method }}"
+                required>
+            </select>
+
+            <label for="amount">Amount (₹)</label>
+            <input
+                type="number"
+                id="amount"
+                name="amount"
+                value="{{ transaction.amount }}"
+                min="0.01"
+                step="0.01"
+                required>
+
+            <label for="txn_date">Date</label>
+            <input
+                type="date"
+                id="txn_date"
+                name="txn_date"
+                value="{{ transaction.txn_date }}"
+                required>
+
+            <label for="note">Description / Note</label>
+            <textarea
+                id="note"
+                name="note"
+                rows="3"
+                maxlength="250"
+                placeholder="Add a note about this transaction...">{{ transaction.note or '' }}</textarea>
+
+            <button type="submit">Update Transaction</button>
+
+        </form>
+
+        <p style="margin-top: 20px;">
+            <a href="{{ url_for('transactions.transactions') }}">
+                Cancel
+            </a>
+        </p>
+
+    </div>
+
+</section>
+
+<script>
+    // Filter categories according to transaction type
+
+    const typeSelect = document.getElementById("transactionType");
+    const categorySelect = document.getElementById("categorySelect");
+
+    function filterCategories() {
+        const selectedType = typeSelect.value;
+        const currentCategory = categorySelect.value;
+
+        let firstVisibleOption = null;
+        let currentOptionMatches = false;
+
+        Array.from(categorySelect.options).forEach(option => {
+            const matches = option.dataset.type === selectedType;
+
+            option.hidden = !matches;
+            option.disabled = !matches;
+
+            if (matches) {
+                if (!firstVisibleOption) {
+                    firstVisibleOption = option;
+                }
+
+                if (option.value === currentCategory) {
+                    currentOptionMatches = true;
+                }
+            }
+        });
+
+        if (!currentOptionMatches && firstVisibleOption) {
+            categorySelect.value = firstVisibleOption.value;
+        }
+    }
+
+    typeSelect.addEventListener("change", filterCategories);
+    filterCategories();
+
+
+    // Filter payment methods according to selected account
+
+    const accountSelect = document.getElementById("accountSelect");
+    const paymentMethodSelect = document.getElementById("paymentMethodSelect");
+
+    const paymentMethods = {
+        "Cash": ["Cash"],
+        "Bank": ["UPI", "Credit Card", "Debit Card", "Bank Transfer", "Other"]
+    };
+
+    function filterPaymentMethods() {
+        const selectedAccount =
+            accountSelect.options[accountSelect.selectedIndex].text.trim();
+
+        const methods = paymentMethods[selectedAccount] || [];
+        const currentMethod = paymentMethodSelect.dataset.currentMethod;
+
+        paymentMethodSelect.innerHTML = "";
+
+        methods.forEach(method => {
+            const option = document.createElement("option");
+
+            option.value = method;
+            option.textContent = method;
+
+            if (method === currentMethod) {
+                option.selected = true;
+            }
+
+            paymentMethodSelect.appendChild(option);
+        });
+
+        if (!methods.includes(currentMethod) && methods.length > 0) {
+            paymentMethodSelect.value = methods[0];
+        }
+    }
+
+    accountSelect.addEventListener("change", filterPaymentMethods);
+    filterPaymentMethods();
+</script>
+
+{% endblock %}
