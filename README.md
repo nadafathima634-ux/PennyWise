@@ -14,7 +14,31 @@
 
 ## Screenshots
 
-Screenshots of the PennyWise application will be included here.
+## Screenshots
+
+### Login
+![Login](screenshots/login.png)
+
+### Dashboard
+![Dashboard](screenshots/dashboard-overview.png)
+
+![Dashboard Analytics](screenshots/dashboard-analytics.png)
+
+### Transactions
+![Transaction History](screenshots/transaction-history.png)
+
+![Transaction Form](screenshots/transaction-form.png)
+
+### Categories
+![Categories](screenshots/categories.png)
+
+### Budget Management
+![Budget Overview](screenshots/budget-overview.png)
+
+![Budget Planning](screenshots/budget-plan.png)
+
+### Savings Goals
+![Savings Goals](screenshots/savings-goals-overview.png)
 
 ## Technologies Used
 
