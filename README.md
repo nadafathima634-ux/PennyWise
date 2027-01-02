@@ -14,8 +14,6 @@
 
 ## Screenshots
 
-## Screenshots
-
 ### Login
 ![Login](screenshots/login.png)
 
@@ -23,21 +21,24 @@
 ![Dashboard](screenshots/dashboard-overview.png)
 
 ![Dashboard Analytics](screenshots/dashboard-analytics.png)
+![Dashboard summery](screenshots/dashboard-summery.png)
 
 ### Transactions
-![Transaction History](screenshots/transaction-history.png)
 
 ![Transaction Form](screenshots/transaction-form.png)
+![Transaction History](screenshots/transaction-history.png)
 
 ### Categories
 ![Categories](screenshots/categories.png)
 
 ### Budget Management
-![Budget Overview](screenshots/budget-overview.png)
-
 ![Budget Planning](screenshots/budget-plan.png)
 
+![Budget Overview](screenshots/budget-overview.png)
+
 ### Savings Goals
+![Savings Goals](screenshots/savings-goals-creation.png)
+
 ![Savings Goals](screenshots/savings-goals-overview.png)
 
 ## Technologies Used
